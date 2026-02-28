@@ -1,0 +1,959 @@
+import React, { useState, useEffect } from 'react';
+import { 
+  BookOpen, 
+  Trophy, 
+  Calendar, 
+  User, 
+  Briefcase, 
+  Save, 
+  FileText, 
+  Trash2, 
+  PlusCircle, 
+  Edit,
+  Cpu, 
+  BarChart3,
+  CheckCircle,
+  AlertCircle,
+  GraduationCap,
+  Heart,
+  Code,
+  Layers,
+  Image as ImageIcon,
+  Upload,
+  Lock,
+  Unlock,
+  Phone,
+  MapPin,
+  Mail,
+  Users,
+  Star
+} from 'lucide-react';
+
+const ArticulateEngineerApp = () => {
+  // --- STATE MANAGEMENT ---
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activities, setActivities] = useState([]);
+  
+  // อัปเดต State Profile ให้ครอบคลุมข้อมูลทั้งหมดใน Portfolio
+  const [profile, setProfile] = useState({
+    name: "นรีกานต์ เขียวสุย",
+    nickname: "ไข่มุก",
+    birthdate: "1 มกราคม 2552",
+    nationality: "ไทย",
+    religion: "พุทธ",
+    hobbies: "Coding, แก้โจทย์คณิตศาสตร์",
+    school: "โรงเรียนนารีนุกูล",
+    program: "วิทย์-คณิต",
+    gpa: "3.85",
+    quote: "Engineering is not just about calculation, it’s about communicating solutions to the world.",
+    fatherName: "",
+    fatherJob: "",
+    motherName: "",
+    motherJob: "",
+    address: "อำเภอเมือง จังหวัดอุบลราชธานี",
+    tel: "",
+    email: "narikan@email.com",
+    image: null,
+    computerSkills: "C++, Python, IoT (ESP8266), Canva",
+    languageSkills: "Thai (Native), English (Good)"
+  });
+
+  const [uploadPassword, setUploadPassword] = useState('');
+  const [isUploadUnlocked, setIsUploadUnlocked] = useState(false);
+
+  // --- LOCAL STORAGE (PERSISTENCE) ---
+  useEffect(() => {
+    const savedActivities = localStorage.getItem('khaimukPortData');
+    if (savedActivities) {
+      setActivities(JSON.parse(savedActivities));
+    } else {
+      // Mock Data (เพิ่มกิจกรรมวันตรุษจีนตาม Requirement)
+      setActivities([
+        {
+          id: 1,
+          type: "academic",
+          title: "ค่ายลานเกียร์ (Gear Camp)",
+          date: "2024-10-15",
+          role: "ผู้เข้าร่วมโครงการ",
+          desc: "เรียนรู้พื้นฐานวิศวกรรม 4 สาขา ได้แก่ โยธา, ไฟฟ้า, เครื่องกล และคอมพิวเตอร์ ได้ทดลองต่อวงจร Arduino เบื้องต้น",
+          outcome: "เข้าใจระบบการทำงานของเซนเซอร์ และแรงบันดาลใจในการเป็นวิศวกรคอมพิวเตอร์",
+          images: []
+        },
+        {
+          id: 2,
+          type: "project",
+          title: "โครงงานเครื่องรดน้ำต้นไม้อัตโนมัติ",
+          date: "2024-11-20",
+          role: "หัวหน้าทีม (Programmer)",
+          desc: "ออกแบบระบบ IoT โดยใช้บอร์ด ESP8266 ควบคุมความชื้นในดิน เขียนโค้ดด้วย C++",
+          outcome: "ลดเวลาในการดูแลแปลงเกษตรของโรงเรียนได้ 40% และได้รับรางวัลเหรียญทองระดับโรงเรียน",
+          images: []
+        },
+        {
+          id: 3,
+          type: "volunteer",
+          title: "N-A-R-I-K-A-N Initiative: บริหารจัดการงานเทศกาลตรุษจีน",
+          date: "2026-02-17",
+          role: "หัวหน้าโครงการ (Chief Operations)",
+          desc: "นำทีมเพื่อนนักเรียนกว่า 50 คน ออกแบบระบบจัดการพื้นที่และทรัพยากรในงานตรุษจีน แก้ Pain Point ความวุ่นวายของงานเทศกาลด้วย Engineering Management",
+          outcome: "ได้รับมอบรางวัลประกาศเกียรติคุณหน้าเสาธง ในฐานะผู้นำที่สร้างการเปลี่ยนแปลงเชิงระบบ",
+          images: [] // รองรับรูปภาพ 3 รูป
+        }
+      ]);
+    }
+
+    const savedProfile = localStorage.getItem('khaimukProfileData');
+    if (savedProfile) {
+      setProfile(JSON.parse(savedProfile));
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('khaimukPortData', JSON.stringify(activities));
+  }, [activities]);
+
+  useEffect(() => {
+    localStorage.setItem('khaimukProfileData', JSON.stringify(profile));
+  }, [profile]);
+
+  // --- HANDLERS ---
+  const [tempActivityImages, setTempActivityImages] = useState([]);
+
+  const handleActivityImageChange = (e) => {
+    const files = Array.from(e.target.files).slice(0, 3); // รับสูงสุด 3 รูป
+    const promises = files.map(file => {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    });
+
+    Promise.all(promises).then(base64Images => {
+      setTempActivityImages(prev => [...prev, ...base64Images].slice(0, 3));
+    });
+  };
+
+  const handleAddActivity = (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const newActivity = {
+      id: Date.now(),
+      type: formData.get('type'),
+      title: formData.get('title'),
+      date: formData.get('date'),
+      role: formData.get('role'),
+      desc: formData.get('desc'),
+      outcome: formData.get('outcome'),
+      images: tempActivityImages
+    };
+    setActivities([newActivity, ...activities]);
+    setTempActivityImages([]); // เคลียร์รูปภาพหลังบันทึก
+    e.target.reset();
+    alert("บันทึกข้อมูลและรูปภาพเรียบร้อย!");
+  };
+
+  const handleDelete = (id) => {
+    if(window.confirm("ยืนยันการลบข้อมูลนี้?")) {
+      setActivities(activities.filter(a => a.id !== id));
+    }
+  };
+
+  const handleUnlockUpload = () => {
+    if (uploadPassword === '24022553') {
+      setIsUploadUnlocked(true);
+      alert('รหัสผ่านถูกต้อง! ปลดล็อคฟังก์ชันอัปโหลดแล้ว');
+      setUploadPassword('');
+    } else {
+      alert('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่');
+    }
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      if (file.size > 2000000) { 
+        alert("ไฟล์ใหญ่เกินไป กรุณาใช้รูปขนาดไม่เกิน 2MB");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setProfile(prev => ({ ...prev, image: reader.result }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const getDaysUntilTCAS = () => {
+    const tcasDate = new Date("2026-10-01"); 
+    const today = new Date();
+    const diffTime = Math.abs(tcasDate - today);
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
+    return diffDays;
+  };
+
+  const handleChangeProfile = (field, value) => {
+    setProfile(prev => ({ ...prev, [field]: value }));
+  };
+
+  // --- THEME COLORS ---
+  const colors = {
+    primary: "bg-red-900", 
+    secondary: "bg-amber-700", 
+  };
+
+  // --- COMPONENTS ---
+  const Sidebar = () => (
+    <div className={`w-full md:w-64 ${colors.primary} text-white min-h-screen flex flex-col shadow-xl`}>
+      <div className="p-6 border-b border-red-800">
+        <h1 className="text-2xl font-bold font-sarabun flex items-center gap-2">
+          <Cpu className="w-6 h-6" />
+          N-A-R-I-K-A-N
+        </h1>
+        <p className="text-xs text-red-200 mt-2">The Articulate Engineer</p>
+        <p className="text-xs text-amber-400 font-bold mt-1">Target: KKU Engineering</p>
+      </div>
+      <nav className="flex-1 p-4 space-y-2">
+        {[
+          { id: 'dashboard', icon: BarChart3, label: 'Dashboard' },
+          { id: 'add', icon: PlusCircle, label: 'บันทึกงานใหม่ (Input)' },
+          { id: 'list', icon: BookOpen, label: 'ฐานข้อมูล (Database)' },
+          { id: 'portfolio', icon: FileText, label: 'สร้างเล่ม 10 หน้า (Export)' },
+          { id: 'profile', icon: User, label: 'ข้อมูลส่วนตัว (Profile)' },
+        ].map((item) => (
+          <button
+            key={item.id}
+            onClick={() => setActiveTab(item.id)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+              activeTab === item.id 
+                ? 'bg-white text-red-900 font-bold shadow-md' 
+                : 'text-red-100 hover:bg-red-800'
+            }`}
+          >
+            <item.icon className="w-5 h-5" />
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      <div className="p-4 bg-red-950 text-xs text-center text-gray-400">
+        v2.0.0 | TCASFolio Standards
+      </div>
+    </div>
+  );
+
+  const Dashboard = () => {
+    const academicCount = activities.filter(a => a.type === 'academic').length;
+    const projectCount = activities.filter(a => a.type === 'project').length;
+    const volunteerCount = activities.filter(a => a.type === 'volunteer').length;
+
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <header className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-3xl font-bold text-gray-800">Mission Status: TCAS 2570</h2>
+            <p className="text-gray-500">ยินดีต้อนรับ Engineer {profile.nickname || 'ไข่มุก'} สู่ระบบจัดการ Portfolio</p>
+          </div>
+          <div className="bg-white p-4 rounded-xl shadow-sm border-l-4 border-amber-600">
+            <p className="text-sm text-gray-500">เวลาเตรียมตัวที่เหลือ</p>
+            <p className="text-3xl font-bold text-amber-700">{getDaysUntilTCAS()} วัน</p>
+          </div>
+        </header>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-blue-100 text-blue-600 rounded-lg"><Trophy size={24} /></div>
+              <h3 className="font-bold">ผลงานวิชาการ</h3>
+            </div>
+            <p className="text-4xl font-bold text-gray-800">{academicCount}</p>
+            <p className="text-sm text-gray-500 mt-2">เป้าหมาย: 5 รายการ</p>
+            <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+              <div className="bg-blue-600 h-2.5 rounded-full" style={{width: `${Math.min((academicCount/5)*100, 100)}%`}}></div>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-green-100 text-green-600 rounded-lg"><Cpu size={24} /></div>
+              <h3 className="font-bold">โครงงาน/นวัตกรรม</h3>
+            </div>
+            <p className="text-4xl font-bold text-gray-800">{projectCount}</p>
+            <p className="text-sm text-gray-500 mt-2">เป้าหมาย: 3 โครงงาน</p>
+            <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+              <div className="bg-green-600 h-2.5 rounded-full" style={{width: `${Math.min((projectCount/3)*100, 100)}%`}}></div>
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="p-3 bg-orange-100 text-orange-600 rounded-lg"><User size={24} /></div>
+              <h3 className="font-bold">จิตอาสา/ผู้นำ</h3>
+            </div>
+            <p className="text-4xl font-bold text-gray-800">{volunteerCount}</p>
+            <p className="text-sm text-gray-500 mt-2">เป้าหมาย: 3 กิจกรรม</p>
+            <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+              <div className="bg-orange-600 h-2.5 rounded-full" style={{width: `${Math.min((volunteerCount/3)*100, 100)}%`}}></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const AddForm = () => (
+    <div className="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-md border-t-8 border-amber-700">
+      <h2 className="text-2xl font-bold mb-6 text-red-900 flex items-center gap-2">
+        <PlusCircle /> บันทึกข้อมูลใหม่ (พร้อมอัปโหลดรูป)
+      </h2>
+      <form onSubmit={handleAddActivity} className="space-y-5">
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">ประเภทกิจกรรม</label>
+            <select name="type" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required>
+              <option value="academic">🏅 ผลงานวิชาการ/แข่งขัน</option>
+              <option value="project">🛠️ โครงงาน/นวัตกรรม</option>
+              <option value="volunteer">❤️ จิตอาสา/ความเป็นผู้นำ</option>
+              <option value="certificate">📜 เกียรติบัตร/อบรม</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">วันที่ทำกิจกรรม</label>
+            <input type="date" name="date" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required />
+          </div>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">ชื่อกิจกรรม/หัวข้อ</label>
+          <input type="text" name="title" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">บทบาทหน้าที่ (Role)</label>
+          <input type="text" name="role" placeholder="เช่น หัวหน้าทีม, ประธานโครงการ" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">รายละเอียดการทำงาน (Description)</label>
+          <textarea name="desc" rows="3" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required></textarea>
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">สิ่งที่เรียนรู้/ความสำเร็จ (Outcome/Pain Point Solved)</label>
+          <textarea name="outcome" rows="2" className="w-full p-2 border border-gray-300 rounded-lg outline-none" required></textarea>
+        </div>
+
+        {/* ระบบอัปโหลดรูปภาพกิจกรรม */}
+        <div className="bg-gray-50 p-4 rounded-lg border border-gray-200">
+          <label className="block text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+            <ImageIcon size={16}/> ภาพประกอบกิจกรรม (อัปโหลดได้สูงสุด 3 ภาพ)
+          </label>
+          <input 
+            type="file" 
+            accept="image/*" 
+            multiple 
+            onChange={handleActivityImageChange}
+            className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-900 hover:file:bg-red-100" 
+          />
+          {tempActivityImages.length > 0 && (
+            <div className="flex gap-2 mt-3">
+              {tempActivityImages.map((src, i) => (
+                <div key={i} className="w-20 h-20 rounded border border-gray-300 overflow-hidden">
+                  <img src={src} alt="preview" className="w-full h-full object-cover" />
+                </div>
+              ))}
+              <button type="button" onClick={() => setTempActivityImages([])} className="text-xs text-red-500 hover:underline">เคลียร์รูป</button>
+            </div>
+          )}
+        </div>
+
+        <button type="submit" className="w-full bg-red-900 hover:bg-red-800 text-white font-bold py-3 rounded-lg shadow-lg flex justify-center items-center gap-2">
+          <Save size={20} /> บันทึกลงฐานข้อมูล
+        </button>
+      </form>
+    </div>
+  );
+
+  const ActivityList = () => {
+    const [editingId, setEditingId] = useState(null);
+    const [editForm, setEditForm] = useState({});
+
+    const handleEditClick = (activity) => {
+      setEditingId(activity.id);
+      setEditForm(activity);
+    };
+
+    const handleSaveEdit = () => {
+      setActivities(activities.map(a => a.id === editingId ? editForm : a));
+      setEditingId(null);
+    };
+
+    return (
+      <div className="space-y-6">
+        <h2 className="text-2xl font-bold text-gray-800">ฐานข้อมูลกิจกรรม (Database)</h2>
+        <div className="grid gap-4">
+          {activities.sort((a,b) => new Date(b.date) - new Date(a.date)).map((activity) => (
+            <div key={activity.id} className="bg-white p-5 rounded-lg shadow-sm border-l-4 border-amber-600 flex justify-between items-start">
+              {editingId === activity.id ? (
+                <div className="w-full space-y-3">
+                  <input type="text" value={editForm.title} onChange={e => setEditForm({...editForm, title: e.target.value})} className="w-full border p-2 rounded" placeholder="ชื่อกิจกรรม" />
+                  <div className="grid grid-cols-2 gap-2">
+                    <select value={editForm.type} onChange={e => setEditForm({...editForm, type: e.target.value})} className="border p-2 rounded">
+                      <option value="academic">🏅 ผลงานวิชาการ</option>
+                      <option value="project">🛠️ โครงงาน</option>
+                      <option value="volunteer">❤️ จิตอาสา/ผู้นำ</option>
+                      <option value="certificate">📜 เกียรติบัตร</option>
+                    </select>
+                    <input type="date" value={editForm.date} onChange={e => setEditForm({...editForm, date: e.target.value})} className="border p-2 rounded" />
+                  </div>
+                  <input type="text" value={editForm.role} onChange={e => setEditForm({...editForm, role: e.target.value})} className="w-full border p-2 rounded" placeholder="บทบาท" />
+                  <textarea value={editForm.desc} onChange={e => setEditForm({...editForm, desc: e.target.value})} className="w-full border p-2 rounded" rows="2" placeholder="รายละเอียด"></textarea>
+                  <textarea value={editForm.outcome} onChange={e => setEditForm({...editForm, outcome: e.target.value})} className="w-full border p-2 rounded" rows="2" placeholder="ผลลัพธ์"></textarea>
+                  <div className="flex gap-2">
+                    <button onClick={handleSaveEdit} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-bold shadow">บันทึก</button>
+                    <button onClick={() => setEditingId(null)} className="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded font-bold shadow">ยกเลิก</button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex-1 pr-4">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className={`text-xs px-2 py-1 rounded-full text-white font-bold
+                        ${activity.type === 'academic' ? 'bg-blue-600' : 
+                          activity.type === 'project' ? 'bg-green-600' : 
+                          activity.type === 'volunteer' ? 'bg-orange-500' : 'bg-gray-500'}`}>
+                        {activity.type.toUpperCase()}
+                      </span>
+                      <span className="text-xs text-gray-500">{activity.date}</span>
+                    </div>
+                    <h3 className="text-xl font-bold text-red-900">{activity.title}</h3>
+                    <p className="text-sm font-semibold text-gray-700 mt-1">Role: {activity.role}</p>
+                    <p className="text-sm text-gray-600 mt-1">{activity.desc}</p>
+                    <div className="mt-2 p-2 bg-gray-50 rounded text-xs text-gray-600 italic border border-gray-100">
+                      💡 Outcome: {activity.outcome}
+                    </div>
+                    {/* Show small thumbnails if exists */}
+                    {activity.images && activity.images.length > 0 && (
+                      <div className="flex gap-2 mt-3">
+                        {activity.images.map((img, i) => (
+                           <img key={i} src={img} alt="activity" className="w-12 h-12 object-cover rounded border border-gray-200" />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <button onClick={() => handleEditClick(activity)} className="text-amber-600 hover:text-amber-800 p-2 bg-amber-50 rounded transition-colors"><Edit size={20} /></button>
+                    <button onClick={() => handleDelete(activity.id)} className="text-red-500 hover:text-red-700 p-2 bg-red-50 rounded transition-colors"><Trash2 size={20} /></button>
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  // --- PORTFOLIO VIEW (TCASFolio Standard) ---
+  const PortfolioView = () => {
+    const cnyEvent = activities.find(a => a.title.includes("ตรุษจีน")) || { title: "", role: "", desc: "", outcome: "", images: [] };
+
+    const A4Page = ({ children, pageNumber, title }) => (
+      <div className="mb-8 print:mb-0 print:break-after-page">
+         <div className="flex justify-between items-center mb-2 no-print text-sm text-gray-500">
+            <span>Page {pageNumber}: {title}</span>
+         </div>
+         <div className="bg-white w-full aspect-[1/1.414] shadow-xl relative overflow-hidden text-gray-800 flex flex-col mx-auto max-w-[210mm] min-h-[297mm]">
+            {pageNumber > 0 && (
+              <div className="h-16 border-b-2 border-red-900 mx-8 mt-8 flex justify-between items-end pb-2">
+                <h2 className="text-2xl font-bold text-red-900 uppercase">{title}</h2>
+                <div className="text-xs text-gray-400 font-bold">{profile.name} | <span className="text-amber-600">N-A-R-I-K-A-N</span></div>
+              </div>
+            )}
+            <div className="flex-1 p-8">{children}</div>
+            <div className="h-10 bg-gray-100 mt-auto flex items-center justify-between px-8 text-xs text-gray-500">
+              <span>N-A-R-I-K-A-N: The Articulate Engineer</span>
+              <span>Page {pageNumber}</span>
+            </div>
+         </div>
+      </div>
+    );
+
+    return (
+      <div className="max-w-4xl mx-auto">
+        <div className="flex justify-between items-center mb-6 no-print bg-amber-50 p-4 rounded-lg border border-amber-200">
+          <div><h2 className="text-xl font-bold text-red-900">TCAS Portfolio Generator</h2></div>
+          <button onClick={() => window.print()} className="bg-red-900 text-white px-6 py-2 rounded-lg flex items-center gap-2 shadow-md">
+            <FileText size={18} /> Print / Save as PDF
+          </button>
+        </div>
+
+        {/* --- PAGE 0: COVER --- */}
+        <div className="mb-8 print:mb-0 print:break-after-page">
+          <div className="bg-white w-full aspect-[1/1.414] shadow-xl relative overflow-hidden text-gray-800 flex flex-col mx-auto max-w-[210mm] min-h-[297mm]">
+             <div className="absolute inset-0 bg-red-900 clip-path-polygon" style={{clipPath: 'polygon(0 0, 100% 0, 100% 35%, 0 65%)'}}></div>
+             <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500 rounded-bl-full opacity-50"></div>
+             
+             <div className="relative z-10 flex flex-col h-full items-center justify-center text-center p-12">
+                <div className="text-amber-400 tracking-[0.5em] font-bold text-sm mb-4">TCAS 69/70</div>
+                <h1 className="text-7xl font-bold text-white mb-2 tracking-tighter">PORTFOLIO</h1>
+                
+                {/* N-A-R-I-K-A-N Branding */}
+                <div className="text-amber-200 font-mono text-sm tracking-[0.2em] mb-8 font-bold">
+                  [ N-A-R-I-K-A-N ]
+                </div>
+
+                <div className="w-56 h-72 bg-gray-200 border-4 border-white shadow-2xl mb-8 flex items-center justify-center text-gray-400 overflow-hidden relative">
+                  {profile.image ? (
+                    <img src={profile.image} alt="Profile" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="flex flex-col items-center"><User size={48} /><span className="text-xs mt-2">ไปที่เมนู Profile<br/>เพื่ออัปโหลดรูป</span></div>
+                  )}
+                </div>
+
+                <h2 className="text-3xl font-bold text-gray-800 mt-8">{profile.name}</h2>
+                <p className="text-xl text-gray-600 mt-2">{profile.school}</p>
+                <p className="text-lg text-red-900 font-bold mt-4">คณะวิศวกรรมศาสตร์</p>
+                <p className="text-md text-gray-500">มหาวิทยาลัยขอนแก่น</p>
+             </div>
+             <div className="absolute bottom-0 left-0 w-full h-12 bg-amber-600"></div>
+          </div>
+        </div>
+
+        {/* --- PAGE 1: PREFACE --- */}
+        <A4Page pageNumber={1} title="Preface & Contents">
+           <div className="grid grid-cols-1 gap-8">
+            <div className="bg-gray-50 p-6 rounded-lg border-l-4 border-red-900 relative overflow-hidden">
+              {/* N-A-R-I-K-A-N Core Values watermark */}
+              <div className="absolute -right-10 -bottom-10 opacity-5 text-9xl font-bold text-red-900 pointer-events-none">NARIKAN</div>
+              <h3 className="font-bold text-lg mb-4 text-red-900">คำนำ (Preface)</h3>
+              <p className="text-sm leading-relaxed text-justify text-gray-700">
+                แฟ้มสะสมผลงาน (Portfolio) เล่มนี้ ข้าพเจ้าจัดทำขึ้นเพื่อนำเสนอข้อมูลเกี่ยวกับประวัติส่วนตัว 
+                ความรู้ ความสามารถ ทักษะ และความสนใจพิเศษ รวมทั้งกิจกรรมทางด้านวิชาการและจิตอาสา 
+                เพื่อประกอบการพิจารณาคัดเลือกเข้าศึกษาต่อในคณะวิศวกรรมศาสตร์ มหาวิทยาลัยขอนแก่น
+              </p>
+              <div className="mt-8 text-right font-bold text-gray-800">{profile.name}</div>
+            </div>
+            <div>
+              <h3 className="font-bold text-lg mb-4 text-red-900 border-b pb-2">สารบัญ (Content)</h3>
+              <ul className="space-y-3 text-sm">
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>ประวัติส่วนตัว (Profile)</span><span>Page 2</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>ประวัติการศึกษา (Education)</span><span>Page 3</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>ผลงานโดดเด่น (Highlight Projects)</span><span>Page 4-5</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>กิจกรรมวิชาการ (Academic Activities)</span><span>Page 6</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1 font-bold text-red-900"><span>ภาวะผู้นำ (Leadership: N-A-R-I-K-A-N Initiative)</span><span>Page 7</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>กิจกรรมจิตอาสา (Volunteer)</span><span>Page 8</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>เกียรติบัตร (Certificates)</span><span>Page 9</span></li>
+                 <li className="flex justify-between border-b border-dashed border-gray-300 pb-1"><span>ความสามารถพิเศษ (Skills)</span><span>Page 10</span></li>
+              </ul>
+            </div>
+           </div>
+        </A4Page>
+
+        {/* --- PAGE 2: PROFILE (With N-A-R-I-K-A-N Core Values) --- */}
+        <A4Page pageNumber={2} title="Profile">
+          <div className="grid grid-cols-[1fr_2fr] gap-8 h-full">
+            <div className="bg-red-50 p-4 rounded-lg text-center h-fit">
+              <div className="w-32 h-32 bg-gray-300 rounded-full mx-auto mb-4 flex items-center justify-center overflow-hidden border-4 border-white shadow-md">
+                {profile.image ? (
+                  <img src={profile.image} alt="Profile Small" className="w-full h-full object-cover" />
+                ) : (
+                  <User size={40} className="text-gray-400" />
+                )}
+              </div>
+              <h3 className="font-bold text-red-900">ข้อมูลส่วนตัว</h3>
+              <div className="text-left text-sm space-y-2 mt-4">
+                <p><strong>ชื่อ:</strong> {profile.name}</p>
+                <p><strong>ชื่อเล่น:</strong> {profile.nickname || '-'}</p>
+                <p><strong>วันเกิด:</strong> {profile.birthdate || '-'}</p>
+                <p><strong>สัญชาติ:</strong> {profile.nationality || '-'} <strong>ศาสนา:</strong> {profile.religion || '-'}</p>
+                <p><strong>งานอดิเรก:</strong> {profile.hobbies || '-'}</p>
+              </div>
+            </div>
+            <div className="space-y-6">
+              <div className="bg-white border-l-4 border-amber-600 pl-4 py-2 shadow-sm">
+                 <h3 className="font-bold text-lg text-red-900 mb-1 flex items-center gap-2"><Star size={18} className="text-amber-500"/> Core Values: N-A-R-I-K-A-N</h3>
+                 <p className="text-xs text-gray-700 mb-2 leading-relaxed">
+                   <strong>N</strong>etwork (เครือข่าย) • <strong>A</strong>nalysis (วิเคราะห์) • <strong>R</strong>esponsibility (รับผิดชอบ) • <strong>I</strong>nnovation (นวัตกรรม) • <strong>K</strong>nowledge (ความรู้) • <strong>A</strong>daptability (ปรับตัว) • <strong>N</strong>avigation (ผู้นำ)
+                 </p>
+                 <p className="text-gray-600 italic text-sm mt-2">"{profile.quote}"</p>
+              </div>
+              <div>
+                 <h3 className="font-bold text-xl text-red-900 mb-2 flex items-center gap-2"><Users size={18}/> Family</h3>
+                 <p className="text-sm text-gray-700"><strong>บิดา:</strong> {profile.fatherName || '-'} <br/><span className="pl-8 text-gray-500">อาชีพ: {profile.fatherJob || '-'}</span></p>
+                 <p className="text-sm text-gray-700 mt-2"><strong>มารดา:</strong> {profile.motherName || '-'} <br/><span className="pl-8 text-gray-500">อาชีพ: {profile.motherJob || '-'}</span></p>
+              </div>
+              <div>
+                 <h3 className="font-bold text-xl text-red-900 mb-2 flex items-center gap-2"><Briefcase size={18}/> Contact</h3>
+                 <p className="text-sm text-gray-700"><strong>Address:</strong> {profile.address || '-'}</p>
+                 <p className="text-sm text-gray-700"><strong>Tel:</strong> {profile.tel || '-'}</p>
+                 <p className="text-sm text-gray-700"><strong>Email:</strong> {profile.email || '-'}</p>
+              </div>
+            </div>
+          </div>
+        </A4Page>
+
+        {/* --- PAGE 3: EDUCATION --- */}
+        <A4Page pageNumber={3} title="Education">
+           <div className="relative border-l-2 border-red-900 ml-4 space-y-12 py-4">
+             <div className="relative pl-8">
+               <div className="absolute -left-[9px] top-0 w-4 h-4 bg-red-900 rounded-full"></div>
+               <h4 className="font-bold text-lg">มัธยมศึกษาตอนปลาย (High School)</h4>
+               <p className="text-red-800 font-bold">{profile.school} (2567 - ปัจจุบัน)</p>
+               <p className="text-sm text-gray-600">แผนการเรียน {profile.program}</p>
+               <div className="bg-amber-50 p-4 mt-2 rounded-lg border border-amber-200 inline-block">
+                 <p className="text-2xl font-bold text-red-900">GPAX: {profile.gpa}</p>
+               </div>
+             </div>
+           </div>
+        </A4Page>
+        
+        {/* --- PAGE 4: PROJECTS (1) --- */}
+        <A4Page pageNumber={4} title="Projects & Innovation">
+          <div className="space-y-6">
+             {activities.filter(a => a.type === 'project').slice(0, 2).map((proj, idx) => (
+                <div key={idx} className="border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                   <div className="bg-red-900 text-white p-3 font-bold flex justify-between items-center">
+                     <span>{proj.title}</span><span className="text-xs bg-white text-red-900 px-2 py-1 rounded">{proj.date}</span>
+                   </div>
+                   <div className="p-4 bg-white">
+                      <div className="grid grid-cols-[1fr_2fr] gap-4">
+                        <div className="bg-gray-200 h-32 rounded flex items-center justify-center text-gray-400 text-xs overflow-hidden">
+                          {proj.images && proj.images[0] ? <img src={proj.images[0]} alt="Project" className="w-full h-full object-cover"/> : "ภาพผลงาน"}
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-red-800">Role: {proj.role}</p>
+                          <p className="text-sm text-gray-700 mt-2 text-justify">{proj.desc}</p>
+                          <div className="mt-2 bg-amber-50 p-2 rounded text-xs text-amber-800 border border-amber-200">
+                             <strong>Outcome:</strong> {proj.outcome}
+                          </div>
+                        </div>
+                      </div>
+                   </div>
+                </div>
+             ))}
+             {activities.filter(a => a.type === 'project').length === 0 && <div className="text-center p-12 text-gray-400 border-2 border-dashed">เพิ่มข้อมูล "โครงงาน" ในหน้าบันทึกข้อมูล</div>}
+          </div>
+        </A4Page>
+
+        {/* --- PAGE 5: PROJECTS (2) --- */}
+        <A4Page pageNumber={5} title="Projects & Innovation (Cont.)">
+           <div className="grid grid-cols-2 gap-4 h-full content-start">
+             {activities.filter(a => a.type === 'project').slice(2, 6).map((proj, idx) => (
+                <div key={idx} className="border border-gray-200 rounded-xl p-4 shadow-sm bg-white">
+                   <div className="h-24 bg-gray-100 mb-2 rounded overflow-hidden flex items-center justify-center text-xs text-gray-400">
+                     {proj.images && proj.images[0] ? <img src={proj.images[0]} alt="Project" className="w-full h-full object-cover"/> : "No Image"}
+                   </div>
+                   <h4 className="font-bold text-red-900">{proj.title}</h4>
+                   <p className="text-xs text-gray-500 mb-2">{proj.date} | Role: {proj.role}</p>
+                   <p className="text-sm text-gray-700 line-clamp-3">{proj.desc}</p>
+                </div>
+             ))}
+           </div>
+        </A4Page>
+
+        {/* --- PAGE 6: ACADEMIC --- */}
+        <A4Page pageNumber={6} title="Academic Activities">
+          <div className="space-y-4">
+            {activities.filter(a => a.type === 'academic').slice(0, 4).map((act, idx) => (
+               <div key={idx} className="flex gap-4 items-start border-b border-gray-100 pb-4">
+                  <div className="w-32 h-24 bg-gray-200 rounded flex-shrink-0 flex items-center justify-center text-xs text-gray-500 overflow-hidden">
+                    {act.images && act.images[0] ? <img src={act.images[0]} alt="Academic" className="w-full h-full object-cover"/> : "ภาพกิจกรรม"}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-red-900">{act.title}</h4>
+                    <span className="text-xs text-gray-500 block mb-1">{act.date} | {act.role}</span>
+                    <p className="text-sm text-gray-700">{act.desc}</p>
+                  </div>
+               </div>
+            ))}
+          </div>
+        </A4Page>
+
+        {/* --- PAGE 7: LEADERSHIP (The CNY Masterpiece) --- */}
+        <A4Page pageNumber={7} title="Leadership & Management">
+           <div className="bg-red-900 text-white p-6 rounded-xl shadow-lg relative overflow-hidden mb-6">
+              <div className="absolute right-0 top-0 opacity-10"><Trophy size={150} /></div>
+              <div className="relative z-10">
+                <span className="bg-amber-500 text-red-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-widest inline-block mb-3">Highlight Initiative</span>
+                <h3 className="text-2xl font-bold mb-1">กิจกรรมบำเพ็ญประโยชน์ วันตรุษจีน 2569</h3>
+                <p className="text-red-200 font-mono text-sm mb-4">17 กุมภาพันธ์ พ.ศ. 2569 | Role: {cnyEvent.role || 'หัวหน้าโครงการ'}</p>
+                
+                <div className="bg-white/10 p-4 rounded-lg border border-red-400/30">
+                  <h4 className="font-bold text-amber-400 flex items-center gap-2 mb-2"><CheckCircle size={16}/> Engineering Pain Point Solution:</h4>
+                  <p className="text-sm text-red-50 leading-relaxed text-justify">
+                    {cnyEvent.desc || "งานเทศกาลมักประสบปัญหาความวุ่นวายและการจัดการทรัพยากร ข้าพเจ้าจึงนำหลักการ Engineering Management มาใช้วางระบบจัดการพื้นที่และอาสาสมัคร (เพื่อนนักเรียนกว่า 50 คน) เพื่อแปรเปลี่ยนความวุ่นวายให้เป็นระบบที่ควบคุมและวัดผลได้"}
+                  </p>
+                </div>
+              </div>
+           </div>
+
+           {/* 3 Powerful Images Grid */}
+           <div className="grid grid-cols-3 gap-4 h-64">
+              <div className="flex flex-col gap-2">
+                 <div className="flex-1 bg-gray-200 rounded-lg overflow-hidden border-2 border-gray-100 flex items-center justify-center shadow-inner relative group">
+                    {cnyEvent.images && cnyEvent.images[0] ? (
+                      <img src={cnyEvent.images[0]} className="w-full h-full object-cover" alt="Command" />
+                    ) : (
+                      <span className="text-gray-400 text-xs text-center p-4">อัปโหลดรูปที่ 1<br/>ภาพผู้นำสั่งการทีม</span>
+                    )}
+                 </div>
+                 <div className="bg-gray-50 p-2 rounded border border-gray-200">
+                    <p className="text-xs font-bold text-red-900">1. Strategize & Command</p>
+                    <p className="text-[10px] text-gray-600 mt-1 leading-tight">วางแผนและสั่งการทีมงานด้วยความแม่นยำ ประเมินสถานการณ์แบบ Real-time</p>
+                 </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                 <div className="flex-1 bg-gray-200 rounded-lg overflow-hidden border-2 border-gray-100 flex items-center justify-center shadow-inner relative group">
+                    {cnyEvent.images && cnyEvent.images[1] ? (
+                      <img src={cnyEvent.images[1]} className="w-full h-full object-cover" alt="Execution" />
+                    ) : (
+                      <span className="text-gray-400 text-xs text-center p-4">อัปโหลดรูปที่ 2<br/>ภาพปฏิบัติงานเป็นระบบ</span>
+                    )}
+                 </div>
+                 <div className="bg-gray-50 p-2 rounded border border-gray-200">
+                    <p className="text-xs font-bold text-amber-700">2. Systematic Execution</p>
+                    <p className="text-[10px] text-gray-600 mt-1 leading-tight">เปลี่ยนความวุ่นวายของงานเทศกาล ให้กลายเป็นระบบที่ควบคุมได้ (Optimization)</p>
+                 </div>
+              </div>
+              <div className="flex flex-col gap-2">
+                 <div className="flex-1 bg-gray-200 rounded-lg overflow-hidden border-2 border-amber-400 flex items-center justify-center shadow-md relative group">
+                    {cnyEvent.images && cnyEvent.images[2] ? (
+                      <img src={cnyEvent.images[2]} className="w-full h-full object-cover" alt="Award" />
+                    ) : (
+                      <span className="text-gray-400 text-xs text-center p-4">อัปโหลดรูปที่ 3<br/>ภาพรับรางวัลหน้าเสาธง</span>
+                    )}
+                    <div className="absolute top-2 right-2 bg-amber-500 text-white p-1 rounded-full"><Trophy size={12}/></div>
+                 </div>
+                 <div className="bg-amber-50 p-2 rounded border border-amber-200">
+                    <p className="text-xs font-bold text-red-900">3. Honor & Recognition</p>
+                    <p className="text-[10px] text-gray-800 mt-1 leading-tight">รับมอบรางวัลหน้าเสาธง เครื่องยืนยันถึงความสำเร็จและการแก้ปัญหาอย่างยั่งยืน</p>
+                 </div>
+              </div>
+           </div>
+           
+           <div className="mt-4 p-3 border-l-4 border-amber-500 bg-gray-50 text-xs text-gray-700 font-semibold italic">
+             ผลลัพธ์ (Outcome): {cnyEvent.outcome || "ลดความแออัดและปริมาณขยะตกค้างได้ 100% สร้างมาตรฐานใหม่ในการจัดการงานของโรงเรียน"}
+           </div>
+        </A4Page>
+
+        {/* --- PAGE 8: VOLUNTEER (General) --- */}
+        <A4Page pageNumber={8} title="Volunteer & Activities">
+          <div className="grid grid-cols-2 gap-4">
+            {activities.filter(a => a.type === 'volunteer' && !a.title.includes("ตรุษจีน")).slice(0, 4).map((act, idx) => (
+               <div key={idx} className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+                  <div className="h-32 bg-gray-100 rounded mb-3 flex items-center justify-center overflow-hidden">
+                    {act.images && act.images[0] ? <img src={act.images[0]} alt="Volunteer" className="w-full h-full object-cover"/> : <Heart size={32} className="text-gray-300"/>}
+                  </div>
+                  <h4 className="font-bold text-sm text-gray-800 line-clamp-1">{act.title}</h4>
+                  <p className="text-xs text-gray-500 mt-1">{act.date} | {act.role}</p>
+                  <p className="text-xs text-gray-600 line-clamp-3 mt-1">{act.desc}</p>
+               </div>
+            ))}
+          </div>
+        </A4Page>
+
+        {/* --- PAGE 9: CERTIFICATES --- */}
+        <A4Page pageNumber={9} title="Certificates & Awards">
+           <div className="grid grid-cols-2 gap-6 h-full content-start">
+              {activities.filter(a => a.type === 'certificate').slice(0, 4).map((cert, idx) => (
+                <div key={idx} className="flex flex-col">
+                  <div className="h-40 bg-gray-50 border-2 border-gray-200 rounded flex items-center justify-center text-gray-400 shadow-sm overflow-hidden">
+                    {cert.images && cert.images[0] ? <img src={cert.images[0]} alt="Certificate" className="w-full h-full object-cover"/> : <Trophy size={32}/>}
+                  </div>
+                  <p className="font-bold text-sm text-center mt-2 text-red-900">{cert.title}</p>
+                  <p className="text-xs text-center text-gray-600">{cert.date}</p>
+                </div>
+              ))}
+           </div>
+        </A4Page>
+
+        {/* --- PAGE 10: SKILLS --- */}
+        <A4Page pageNumber={10} title="Special Skills">
+           <div className="grid grid-cols-1 gap-8">
+              <div className="space-y-4">
+                 <h3 className="font-bold text-lg text-red-900 border-b pb-2">Computer Skills (ทักษะคอมพิวเตอร์)</h3>
+                 <div className="p-4 bg-gray-50 rounded border border-gray-200 text-gray-700 font-semibold">
+                    {profile.computerSkills || '-'}
+                 </div>
+              </div>
+              <div className="space-y-4">
+                 <h3 className="font-bold text-lg text-red-900 border-b pb-2">Language Proficiency (ทักษะภาษา)</h3>
+                 <div className="p-4 bg-gray-50 rounded border border-gray-200 text-gray-700 font-semibold">
+                    {profile.languageSkills || '-'}
+                 </div>
+              </div>
+              <div className="mt-12 text-center bg-red-900 text-white p-8 rounded-xl shadow-lg border-b-8 border-amber-600 relative overflow-hidden">
+                 <div className="absolute -left-10 -bottom-10 opacity-10 text-9xl font-bold">N</div>
+                 <h2 className="text-2xl font-bold mb-2 relative z-10">Thank You</h2>
+                 <p className="text-red-100 relative z-10">ขอบคุณคณะกรรมการทุกท่านที่พิจารณาแฟ้มสะสมผลงานเล่มนี้</p>
+                 <div className="mt-4 inline-block bg-white text-red-900 px-4 py-2 rounded font-bold text-sm relative z-10 shadow-lg">
+                    {profile.name} • Future Engineer KKU
+                 </div>
+              </div>
+           </div>
+        </A4Page>
+      </div>
+    );
+  };
+
+  // --- UPDATED PROFILE SETTINGS (ALL FIELDS EDITABLE) ---
+  const Profile = () => (
+    <div className="max-w-4xl mx-auto bg-white p-8 rounded-xl shadow-md">
+       <h2 className="text-2xl font-bold mb-6 text-red-900 flex items-center gap-2 border-b pb-4">
+         <User /> แก้ไขข้อมูลส่วนตัว (Profile Settings)
+       </h2>
+       
+       {/* 1. อัปโหลดรูปภาพ */}
+       <div className="mb-8 p-6 bg-gray-50 rounded-xl border border-dashed border-gray-300">
+          <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2"><ImageIcon size={18}/> รูปถ่ายนักเรียน (Profile Photo)</h3>
+          <div className="flex flex-col md:flex-row items-center gap-6 justify-center">
+            <div className="w-32 h-32 bg-gray-200 rounded-full overflow-hidden border-4 border-white shadow-lg relative flex-shrink-0">
+              {profile.image ? (
+                <img src={profile.image} alt="Preview" className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-400 bg-gray-100"><ImageIcon /></div>
+              )}
+            </div>
+
+            {!isUploadUnlocked ? (
+              <div className="bg-white p-4 rounded-lg shadow-sm border border-amber-200 flex flex-col items-center gap-2 w-full max-w-sm">
+                <div className="flex items-center gap-2 text-amber-700 font-bold text-sm"><Lock size={16} /> Locked</div>
+                <input 
+                  type="password" 
+                  placeholder="กรุณาใส่รหัสผ่านเพื่อปลดล็อค" 
+                  value={uploadPassword}
+                  onChange={(e) => setUploadPassword(e.target.value)}
+                  className="border p-2 rounded w-full text-center text-sm outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <button onClick={handleUnlockUpload} className="bg-amber-600 text-white px-4 py-2 rounded text-sm w-full hover:bg-amber-700 font-bold">
+                  ปลดล็อค (Unlock)
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex items-center gap-2 text-green-700 font-bold text-sm"><Unlock size={16} /> Unlocked</div>
+                <label className="cursor-pointer bg-red-900 text-white px-6 py-2 rounded-lg hover:bg-red-800 flex items-center gap-2 shadow-lg">
+                  <Upload size={18} /> เลือกรูปภาพ
+                  <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
+                </label>
+                <p className="text-xs text-gray-500">รองรับไฟล์ .jpg, .png ขนาดไม่เกิน 2MB</p>
+              </div>
+            )}
+          </div>
+       </div>
+
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+         {/* 2. ข้อมูลทั่วไป */}
+         <div className="space-y-4">
+           <h3 className="font-bold text-red-900 border-b pb-2">ข้อมูลทั่วไป (Basic Info)</h3>
+           <div>
+             <label className="block text-sm font-medium mb-1">ชื่อ-สกุล</label>
+             <input type="text" value={profile.name} onChange={(e) => handleChangeProfile('name', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+           </div>
+           <div className="grid grid-cols-2 gap-2">
+             <div>
+               <label className="block text-sm font-medium mb-1">ชื่อเล่น</label>
+               <input type="text" value={profile.nickname} onChange={(e) => handleChangeProfile('nickname', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">วัน/เดือน/ปีเกิด</label>
+               <input type="text" value={profile.birthdate} placeholder="เช่น 1 มกราคม 2552" onChange={(e) => handleChangeProfile('birthdate', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+           </div>
+           <div className="grid grid-cols-2 gap-2">
+             <div>
+               <label className="block text-sm font-medium mb-1">สัญชาติ</label>
+               <input type="text" value={profile.nationality} onChange={(e) => handleChangeProfile('nationality', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">ศาสนา</label>
+               <input type="text" value={profile.religion} onChange={(e) => handleChangeProfile('religion', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+           </div>
+           <div>
+             <label className="block text-sm font-medium mb-1">งานอดิเรก</label>
+             <input type="text" value={profile.hobbies} onChange={(e) => handleChangeProfile('hobbies', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+           </div>
+           <div>
+             <label className="block text-sm font-medium mb-1 text-amber-700 font-bold">Personal Quote (คติประจำใจ)</label>
+             <textarea value={profile.quote} onChange={(e) => handleChangeProfile('quote', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" rows="2" />
+           </div>
+         </div>
+
+         {/* 3. การศึกษา และ ข้อมูลติดต่อ */}
+         <div className="space-y-4">
+           <h3 className="font-bold text-red-900 border-b pb-2">การศึกษา (Education)</h3>
+           <div className="grid grid-cols-2 gap-2">
+             <div className="col-span-2">
+               <label className="block text-sm font-medium mb-1">โรงเรียน</label>
+               <input type="text" value={profile.school} onChange={(e) => handleChangeProfile('school', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">แผนการเรียน</label>
+               <input type="text" value={profile.program} onChange={(e) => handleChangeProfile('program', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1 text-red-600 font-bold">GPAX</label>
+               <input type="text" value={profile.gpa} onChange={(e) => handleChangeProfile('gpa', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+           </div>
+
+           <h3 className="font-bold text-red-900 border-b pb-2 mt-6">ครอบครัว (Family)</h3>
+           <div className="grid grid-cols-2 gap-2">
+             <div>
+               <label className="block text-sm font-medium mb-1">ชื่อบิดา</label>
+               <input type="text" value={profile.fatherName} onChange={(e) => handleChangeProfile('fatherName', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">อาชีพบิดา</label>
+               <input type="text" value={profile.fatherJob} onChange={(e) => handleChangeProfile('fatherJob', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">ชื่อมารดา</label>
+               <input type="text" value={profile.motherName} onChange={(e) => handleChangeProfile('motherName', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">อาชีพมารดา</label>
+               <input type="text" value={profile.motherJob} onChange={(e) => handleChangeProfile('motherJob', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+           </div>
+
+           <h3 className="font-bold text-red-900 border-b pb-2 mt-6">การติดต่อ (Contact)</h3>
+           <div>
+             <label className="block text-sm font-medium mb-1">ที่อยู่</label>
+             <input type="text" value={profile.address} onChange={(e) => handleChangeProfile('address', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+           </div>
+           <div className="grid grid-cols-2 gap-2">
+             <div>
+               <label className="block text-sm font-medium mb-1">เบอร์โทรศัพท์</label>
+               <input type="text" value={profile.tel} onChange={(e) => handleChangeProfile('tel', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+             <div>
+               <label className="block text-sm font-medium mb-1">Email</label>
+               <input type="email" value={profile.email} onChange={(e) => handleChangeProfile('email', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+             </div>
+           </div>
+
+           <h3 className="font-bold text-red-900 border-b pb-2 mt-6">ความสามารถพิเศษ (Skills)</h3>
+           <div>
+             <label className="block text-sm font-medium mb-1">ทักษะคอมพิวเตอร์ (Computer Skills)</label>
+             <input type="text" value={profile.computerSkills} placeholder="เช่น C++, Python, Canva" onChange={(e) => handleChangeProfile('computerSkills', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+           </div>
+           <div>
+             <label className="block text-sm font-medium mb-1">ทักษะภาษา (Languages)</label>
+             <input type="text" value={profile.languageSkills} placeholder="เช่น Thai (Native), English (Good)" onChange={(e) => handleChangeProfile('languageSkills', e.target.value)} className="w-full border p-2 rounded outline-none focus:ring-1 focus:ring-red-500" />
+           </div>
+         </div>
+       </div>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-screen bg-gray-50 font-sans text-gray-800">
+      <Sidebar />
+      <main className="flex-1 p-8 overflow-y-auto h-screen">
+        {activeTab === 'dashboard' && <Dashboard />}
+        {activeTab === 'add' && <AddForm />}
+        {activeTab === 'list' && <ActivityList />}
+        {activeTab === 'portfolio' && <PortfolioView />}
+        {activeTab === 'profile' && <Profile />}
+      </main>
+    </div>
+  );
+};
+
+export default ArticulateEngineerApp;
